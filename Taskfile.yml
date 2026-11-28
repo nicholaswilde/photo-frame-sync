@@ -1,0 +1,75 @@
+version: '3'
+
+dotenv: ['.env']
+
+vars:
+  USB_DIR: '{{.USB_DIR | default "/media/nicholas/PHOTOFRAME"}}'
+  ZIP_FILE:
+    sh: ls -t zips/*.zip 2>/dev/null | head -n 1
+  QUALITY: '{{.QUALITY | default "90"}}'
+
+tasks:
+  setup:
+    desc: Install dependencies and sync virtual environment
+    cmds:
+      - uv sync
+
+  lock:
+    desc: Update uv.lock from pyproject.toml
+    cmds:
+      - uv lock
+
+  detect-usb:
+    desc: Detect mounted USB drives or report best-guess USB_DIR path
+    cmds:
+      - uv run scripts/detect_usb.py {{.CLI_ARGS}}
+
+  dry-run:
+    desc: Preview sync changes without writing to the USB drive
+    preconditions:
+      - sh: test -n "{{.ZIP_FILE}}"
+        msg: "No .zip file found in zips/. Drop an album zip into zips/ or pass ZIP_FILE=path/to/album.zip"
+      - sh: test -d "{{.USB_DIR}}"
+        msg: "USB directory not found at {{.USB_DIR}}. Mount the drive, set USB_DIR in .env, or pass USB_DIR=/path/to/usb"
+    cmds:
+      - uv run scripts/sync_frame.py {{.ZIP_FILE | shellQuote}} {{.USB_DIR | shellQuote}} --dry-run --quality {{.QUALITY}} {{.CLI_ARGS}}
+
+  sync:
+    desc: Copy and convert new photos to the USB drive
+    preconditions:
+      - sh: test -n "{{.ZIP_FILE}}"
+        msg: "No .zip file found in zips/. Drop an album zip into zips/ or pass ZIP_FILE=path/to/album.zip"
+      - sh: test -d "{{.USB_DIR}}"
+        msg: "USB directory not found at {{.USB_DIR}}. Mount the drive, set USB_DIR in .env, or pass USB_DIR=/path/to/usb"
+    cmds:
+      - uv run scripts/sync_frame.py {{.ZIP_FILE | shellQuote}} {{.USB_DIR | shellQuote}} --quality {{.QUALITY}} {{.CLI_ARGS}}
+
+  sync:mirror:
+    desc: Sync photos and delete files on USB not present in the zip
+    preconditions:
+      - sh: test -n "{{.ZIP_FILE}}"
+        msg: "No .zip file found in zips/. Drop an album zip into zips/ or pass ZIP_FILE=path/to/album.zip"
+      - sh: test -d "{{.USB_DIR}}"
+        msg: "USB directory not found at {{.USB_DIR}}. Mount the drive, set USB_DIR in .env, or pass USB_DIR=/path/to/usb"
+    cmds:
+      - uv run scripts/sync_frame.py {{.ZIP_FILE | shellQuote}} {{.USB_DIR | shellQuote}} --delete --quality {{.QUALITY}} {{.CLI_ARGS}}
+
+  clean:zips:
+    desc: Remove all zip files from zips/ (preserves .gitkeep)
+    cmds:
+      - rm -f zips/*.zip
+
+  test:
+    desc: Run all tests
+    cmds:
+      - uv run pytest -v {{.CLI_ARGS | default "tests/"}}
+
+  test:coverage:
+    desc: Run all tests with code coverage (terminal and coverage.xml reports)
+    cmds:
+      - uv run pytest -v --cov=scripts --cov-report=term --cov-report=xml:coverage.xml {{.CLI_ARGS | default "tests/"}}
+
+  default:
+    cmds:
+      - task -l
+    silent: true

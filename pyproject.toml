@@ -1,0 +1,37 @@
+[project]
+name = "photo-frame-sync"
+version = "0.1.0"
+description = "Sync a Google Photos album zip to a digital photo frame USB drive"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["pillow>=11.0.0", "pillow-heif>=0.20.0"]
+
+[project.scripts]
+detect-usb = "scripts.detect_usb:main"
+sync-frame = "scripts.sync_frame:main"
+
+[dependency-groups]
+dev = ["pytest>=9.0.0", "pytest-cov>=7.0.0"]
+
+[tool.uv]
+package = true
+
+[tool.setuptools]
+packages = ["scripts"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-v"
+
+[tool.coverage.run]
+source = ["scripts"]
+omit = ["tests/*"]
+
+[tool.coverage.report]
+show_missing = true
+fail_under = 90
+exclude_lines = [
+  "pragma: no cover",
+  "if __name__ == .__main__.:",
+  "raise NotImplementedError",
+]
