@@ -18,6 +18,7 @@ Executes `scripts/release.sh` to:
 3. Run pre-release checks (`task test:coverage` with 90% gate and `taplo lint pyproject.toml`).
 4. Bump `version` in `pyproject.toml`, run `uv lock`, and commit `chore(release): bump version to vX.Y.Z`.
 5. Pull `--rebase origin main` when on `main`, create annotated tag `vX.Y.Z`, and push commit + tag atomically (`git push --atomic origin <branch> vX.Y.Z`).
+6. Pushing the tag triggers `.github/workflows/release.yml` to run tests, build `.whl`/`.tar.gz` + `checksums.txt`, and publish the GitHub Release (or trigger manually via `workflow_dispatch`).
 
 ## Rules & Version Bumping
 
