@@ -69,6 +69,16 @@ tasks:
     cmds:
       - uv run pytest -v --cov=scripts --cov-report=term --cov-report=xml:coverage.xml {{.CLI_ARGS | default "tests/"}}
 
+  release:
+    desc: Automated release validation, version bump, tagging, and atomic push
+    cmds:
+      - ./scripts/release.sh {{.CLI_ARGS}}
+
+  release:summary:
+    desc: Generate categorized release notes and update GitHub release
+    cmds:
+      - uv run scripts/release_summary.py {{.CLI_ARGS}}
+
   default:
     cmds:
       - task -l

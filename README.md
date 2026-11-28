@@ -1,4 +1,4 @@
-# :framed_picture: photo-frame-sync
+# :framed_picture: Photo Frame Sync :arrows_counterclockwise:
 
 [![task](https://img.shields.io/badge/Task-Enabled-brightgreen?style=for-the-badge&logo=task&logoColor=white)](https://taskfile.dev/#/)
 [![CI](https://img.shields.io/github/actions/workflow/status/nicholaswilde/photo-frame-sync/ci.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white)](https://github.com/nicholaswilde/photo-frame-sync/actions/workflows/ci.yml)
@@ -134,6 +134,8 @@ task test:coverage
 - `task clean:zips` — Remove all zip files from `zips/` (keeps `.gitkeep`).
 - `task test` — Run all tests.
 - `task test:coverage` — Run tests with coverage report and 90% gate.
+- `task release` — Validate, bump version, tag, and push atomically.
+- `task release:summary` — Generate changelog and update GitHub release.
 
 ## :handshake: Contributing
 
