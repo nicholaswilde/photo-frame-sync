@@ -83,6 +83,9 @@ tempCodeRunnerFile.py
 zips/*
 !zips/.gitkeep
 
+# Sync state
+.last-sync
+
 # Agentic tooling & subagent workspaces
 .agents/mcp_config.json
 .codegraph/

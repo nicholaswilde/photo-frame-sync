@@ -1,6 +1,7 @@
 import io
 import sys
 import zipfile
+from datetime import datetime
 from pathlib import Path
 
 import pytest
@@ -182,3 +183,59 @@ def test_cli_errors_when_usb_dir_missing(
   with pytest.raises(SystemExit) as exc:
     main()
   assert exc.value.code == 2
+
+
+def test_sync_photos_writes_last_sync_timestamp(tmp_path: Path) -> None:
+  zip_path = tmp_path / "album.zip"
+  usb_dir = tmp_path / "usb"
+  usb_dir.mkdir()
+  last_sync = tmp_path / ".last-sync"
+
+  with zipfile.ZipFile(zip_path, "w") as zf:
+    zf.writestr("photo.jpg", _make_jpeg_bytes())
+
+  sync_photos(
+    zip_path=zip_path,
+    usb_dir=usb_dir,
+    dry_run=True,
+    last_sync_path=last_sync,
+  )
+  assert not last_sync.exists()
+
+  sync_photos(
+    zip_path=zip_path,
+    usb_dir=usb_dir,
+    dry_run=False,
+    last_sync_path=last_sync,
+  )
+  assert last_sync.is_file()
+  dt = datetime.fromisoformat(last_sync.read_text(encoding="utf-8").strip())
+  assert dt.tzinfo is not None
+
+
+def test_cli_persists_last_sync_on_real_sync_only(
+  tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+  zip_path = tmp_path / "album.zip"
+  usb_dir = tmp_path / "usb"
+  usb_dir.mkdir()
+  last_sync = tmp_path / ".last-sync"
+
+  with zipfile.ZipFile(zip_path, "w") as zf:
+    zf.writestr("photo.jpg", _make_jpeg_bytes())
+
+  monkeypatch.setattr("scripts.sync_frame.LAST_SYNC_FILE", last_sync)
+
+  monkeypatch.setattr(
+    sys, "argv", ["sync_frame.py", str(zip_path), str(usb_dir), "--dry-run"]
+  )
+  main()
+  assert not last_sync.exists()
+
+  monkeypatch.setattr(
+    sys, "argv", ["sync_frame.py", str(zip_path), str(usb_dir)]
+  )
+  main()
+  assert last_sync.is_file()
+  dt = datetime.fromisoformat(last_sync.read_text(encoding="utf-8").strip())
+  assert dt.tzinfo is not None

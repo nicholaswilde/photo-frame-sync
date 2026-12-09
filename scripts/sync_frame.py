@@ -2,6 +2,7 @@ import argparse
 import io
 import os
 import zipfile
+from datetime import datetime
 from pathlib import Path
 
 from PIL import Image, ImageOps
@@ -11,6 +12,7 @@ register_heif_opener()
 
 SUPPORTED_DIRECT = {".jpg", ".jpeg", ".png"}
 HEIC_EXTS = {".heic", ".heif"}
+LAST_SYNC_FILE = Path(__file__).resolve().parent.parent / ".last-sync"
 
 
 def resolve_usb_dir(
@@ -72,6 +74,7 @@ def sync_photos(
   dry_run: bool = False,
   delete: bool = False,
   quality: int = 90,
+  last_sync_path: Path | None = None,
 ) -> None:
   if not zip_path.is_file():
     raise FileNotFoundError(f"Zip file not found: {zip_path}")
@@ -131,6 +134,10 @@ def sync_photos(
           path.unlink()
         removed += 1
 
+  if not dry_run and last_sync_path is not None:
+    timestamp = datetime.now().astimezone().isoformat(timespec="seconds")
+    last_sync_path.write_text(f"{timestamp}\n", encoding="utf-8")
+
   mode = " (DRY RUN)" if dry_run else ""
   print(
     f"\nDone{mode}: {added} copied, {converted} converted, "
@@ -182,6 +189,7 @@ def main() -> None:
     dry_run=args.dry_run,
     delete=args.delete,
     quality=args.quality,
+    last_sync_path=LAST_SYNC_FILE,
   )
 
 

@@ -9,6 +9,11 @@ vars:
   QUALITY: '{{.QUALITY | default "90"}}'
 
 tasks:
+  ls-by-id:
+    desc: List disks by ID
+    cmds:
+      - "ls -la /dev/disk/by-id/"
+
   setup:
     desc: Install dependencies and sync virtual environment
     cmds:
@@ -78,6 +83,16 @@ tasks:
     desc: Generate categorized release notes and update GitHub release
     cmds:
       - uv run scripts/release_summary.py {{.CLI_ARGS}}
+
+  mount:
+    desc: Mount USB
+    cmds:
+      - sudo mount -t auto -o rw,uid=$(id -u),gid=$(id -g) /dev/disk/by-id/{{.USB_ID | shellQuote}} {{.USB_DIR | shellQuote}}
+
+  umount:
+    desc: Unmount USB
+    cmds:
+      - sudo umount {{.USB_DIR | shellQuote}}
 
   default:
     cmds:
